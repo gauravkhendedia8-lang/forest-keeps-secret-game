@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09060d">
+<link rel="icon" href="data:,">
+<title>The Forest Keeps Its Secret — A Midnight Tape</title>
+<style>
+:root{color-scheme:dark;--red:#ff4058;--pink:#ff8ca0;--paper:#f3e7e8;--panel:rgba(13,7,17,.82)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08050b;color:var(--paper);font:14px "Courier New",monospace}
+body{touch-action:none}
+button{font:inherit}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#crt{position:fixed;inset:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(0deg,rgba(0,0,0,.19) 0 1px,transparent 1px 4px),radial-gradient(ellipse at center,transparent 42%,rgba(4,0,9,.78) 100%)}
+#badge{position:fixed;right:18px;top:15px;z-index:6;color:#ff5269;text-shadow:0 0 10px #f34;letter-spacing:3px;font-size:12px}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px}
+#top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-right:130px}
+.tag{background:var(--panel);padding:10px 13px;border-left:3px solid var(--red);letter-spacing:1.5px;text-transform:uppercase;font-size:11px;box-shadow:0 0 14px #f242241c}
+#objective{max-width:min(440px,55vw);text-align:right;border:1px solid #ff526944;border-radius:3px;line-height:1.45}
+#subtitle{align-self:center;max-width:min(760px,92vw);text-align:center;background:rgba(7,3,10,.88);border-top:1px solid #ff526977;padding:12px 20px;line-height:1.55;border-radius:3px;opacity:0;transition:opacity .2s}
+#subtitle.show{opacity:1}
+#prompt{position:fixed;z-index:7;left:50%;top:61%;transform:translate(-50%,-50%);display:none;pointer-events:none;background:#160711ed;border:1px solid var(--red);padding:9px 14px;box-shadow:0 0 20px #f34a}
+#hint{position:fixed;bottom:12px;left:18px;z-index:6;color:#f4cbd399;font-size:11px;letter-spacing:.3px;pointer-events:none}
+#start,#ending{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#5814276b 0%,#110712f2 54%,#050308 100%)}
+#ending{z-index:9;display:none}
+.card{width:min(720px,100%);padding:clamp(22px,5vw,48px);border:1px solid #fa52694d;background:#09050bd9;box-shadow:0 0 60px #ec17431c}
+.eyebrow{color:var(--pink);font-size:11px;letter-spacing:5px;text-transform:uppercase;margin-bottom:16px}
+h1{font-size:clamp(29px,6vw,57px);line-height:1.08;letter-spacing:clamp(2px,.65vw,6px);text-transform:uppercase;color:#ff4058;text-shadow:0 0 15px #f34c,0 0 38px #ad123d80;margin:0 auto 18px}
+.rule{height:2px;background:#ff4058a8;max-width:560px;margin:0 auto 20px;box-shadow:0 0 12px #f34}
+.intro{max-width:570px;margin:0 auto 26px;color:#d9cbd2;line-height:1.65;font-size:14px}
+.play{border:1px solid #ff8291;background:#94152d;color:white;padding:13px 30px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;box-shadow:0 0 20px #f3425a55}
+.play:hover,.play:focus-visible{background:#c31f3b;outline:2px solid #ffd1d7;outline-offset:3px}
+.small{font-size:11px;color:#b29fa9;line-height:1.6;margin-top:18px}
+#touch{position:fixed;display:none;z-index:8;bottom:max(28px,env(safe-area-inset-bottom));right:16px;grid-template-columns:repeat(5,48px);gap:7px;pointer-events:auto}
+.touchkey{width:48px;height:48px;border:1px solid #ff8b9b80;border-radius:50%;color:#fff;background:#170913b8;touch-action:none}
+#movePad{position:fixed;display:none;z-index:8;bottom:max(28px,env(safe-area-inset-bottom));left:15px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
+#movePad .touchkey{width:42px;height:42px}
+.blank{visibility:hidden}
+@media (pointer:coarse){#touch,#movePad{display:grid}#hint{display:none}#subtitle{margin-bottom:110px}}
+@media(max-width:600px){#hud{padding:10px}#top{padding-right:84px;gap:8px}.tag{padding:8px;font-size:9px;letter-spacing:1px}#badge{right:10px;top:11px;font-size:10px;letter-spacing:2px}.intro{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Interactive first-person forest mystery"></canvas>
+<div id="badge">REC <span aria-hidden="true">●</span> 1984</div><div id="crt"></div>
+<main id="start">
+  <section class="card">
+    <div class="eyebrow">Midnight Tape 04 · Lake County</div>
+    <h1>The Forest Keeps Its Secret</h1><div class="rule"></div>
+    <p class="intro">A friendship fractures. A familiar path turns strange. Find out what the trees remember in this little analog-era mystery.</p>
+    <button class="play" id="startBtn" type="button">Play the tape</button>
+    <p class="small">WASD to move · ← → to turn · Shift to run · E to interact · F flashlight · C call out<br>On touchscreens, use the on-screen controls. Sound starts after you press play.</p>
+  </section>
+</main>
+<main id="ending" aria-live="polite"><section class="card"><div class="eyebrow">End of side A</div><h1>The Forest Keeps Its Secret</h1><div class="rule"></div><p class="intro">The tape ends here. The woods do not.</p><button class="play" id="replayBtn" type="button">Play again</button></section></main>
+<section id="hud" aria-live="polite"><div id="top"><div class="tag" id="scene">Scene 1 · Friendship</div><div class="tag" id="objective">Find your friend by the campus bench and press E.</div></div><div id="subtitle"></div></section>
+<div id="prompt"></div><div id="hint">WASD MOVE · DRAG / ← → LOOK · SHIFT RUN · F LAMP · C CALL · E INTERACT</div>
+<div id="movePad" aria-label="Movement controls"><button class="touchkey blank" tabindex="-1"></button><button class="touchkey" data-key="KeyW" aria-label="Move forward">▲</button><button class="touchkey blank" tabindex="-1"></button><button class="touchkey" data-key="KeyA" aria-label="Move left">◀</button><button class="touchkey" data-key="KeyS" aria-label="Move backward">▼</button><button class="touchkey" data-key="KeyD" aria-label="Move right">▶</button></div>
+<div id="touch"><button class="touchkey" data-key="ArrowLeft" aria-label="Turn left">↶</button><button class="touchkey" data-key="ArrowRight" aria-label="Turn right">↷</button><button class="touchkey" id="touchE" aria-label="Interact">E</button><button class="touchkey" id="touchF" aria-label="Toggle flashlight">F</button><button class="touchkey" id="touchC" aria-label="Call out">C</button></div>
+<script>
+(() => {
+  "use strict";
+  const canvas=document.querySelector("#view"),ctx=canvas.getContext("2d",{alpha:false});
+  const $=s=>document.querySelector(s), start=$("#start"), ending=$("#ending"), subtitle=$("#subtitle"), prompt=$("#prompt");
+  let w=0,h=0,dpr=1;
+  function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
+  addEventListener("resize",resize,{passive:true});resize();
+  const keys=new Set();let dragging=false,lastX=0,px=0,pz=12,yaw=.2,lamp=true,scene=0,step=0,action=null,started=false,finalT=0,subTimer=0,raf=0;
+  let audio=null,wind=null,synth=null;
+  const friend={x:-3.8,z:5,color:"#3976d5"},bullies=[{x:2.7,z:-7,color:"#90263a"},{x:4,z:-7.7,color:"#515462"},{x:5,z:-6.4,color:"#a15b32"}];
+  const trees=Array.from({length:105},()=>({x:(Math.random()-.5)*68,z:-Math.random()*75+10,h:5+Math.random()*4,r:.45+Math.random()*.38})).filter(t=>Math.abs(t.x)>3.4);
+  const entities={woods:false,figure:null,student:false,log:false,watch:false,laugh:false};
+  function audioStart(){
+    if(audio)return;
+    try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A();const n=audio.createBuffer(1,audio.sampleRate,audio.sampleRate),data=n.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+      const noise=audio.createBufferSource(),filter=audio.createBiquadFilter();noise.buffer=n;noise.loop=true;filter.type="lowpass";filter.frequency.value=400;wind=audio.createGain();wind.gain.value=.012;noise.connect(filter).connect(wind).connect(audio.destination);noise.start();
+      const a=audio.createOscillator(),b=audio.createOscillator(),lp=audio.createBiquadFilter();a.type="sawtooth";b.type="triangle";a.frequency.value=55;b.frequency.value=82.4;lp.type="lowpass";lp.frequency.value=210;synth=audio.createGain();synth.gain.value=.02;a.connect(lp);b.connect(lp);lp.connect(synth).connect(audio.destination);a.start();b.start();
+    }catch(err){console.warn("Audio unavailable",err)}
+  }
+  function mood(a,b){if(audio){const t=audio.currentTime;wind.gain.setTargetAtTime(a,t,.5);synth.gain.setTargetAtTime(b,t,.5)}}
+  function laugh(){if(!audio)return;const t=audio.currentTime;[420,510,460,600,520,330].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),bp=audio.createBiquadFilter(),at=t+i*.14;o.type="sawtooth";o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(f*.55,at+.13);bp.type="bandpass";bp.frequency.value=900;g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.035,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+.14);o.connect(bp).connect(g).connect(audio.destination);o.start(at);o.stop(at+.15)})}
+  function call(){if(!audio)return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.setValueAtTime(275,t);o.frequency.exponentialRampToValueAtTime(205,t+.4);g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.48);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.5)}
+  function say(text,ms=3800){subtitle.textContent=text;subtitle.classList.add("show");clearTimeout(subTimer);subTimer=setTimeout(()=>subtitle.classList.remove("show"),ms)}
+  function setScene(id){
+    scene=id;step=0;action=null;prompt.style.display="none";entities.figure=null;entities.student=false;entities.log=false;entities.watch=false;entities.laugh=false;
+    const obj=$("#objective"),label=$("#scene");
+    if(id===1){px=0;pz=12;yaw=.2;lamp=false;friend.x=-3.8;friend.z=5; mood(.012,.018);label.textContent="Scene 1 · Friendship";obj.textContent="Find your friend by the campus bench and press E.";say("Between lectures, someone finally saves Mike a seat.");}
+    if(id===2){px=0;pz=5;yaw=0;lamp=false;friend.x=3.5;friend.z=-7; mood(.025,.038);label.textContent="Scene 2 · The betrayal";obj.textContent="Approach the group. Then head north through the gate.";say("The joke goes too far. The person Mike trusted joins in.");}
+    if(id===3){px=0;pz=7;yaw=0;lamp=true;entities.woods=true;mood(.07,.08);label.textContent="Scene 3 · The tree line";obj.textContent="Walk deeper into the woods.";say("The campus lights disappear behind the trees.");}
+    if(id===4){px=0;pz=9;yaw=0;lamp=true;entities.woods=true;entities.student=true;entities.log=true;mood(.055,.06);label.textContent="Scene 4 · 5:00 PM";obj.textContent="Call out, then approach the student by the log and press E.";say("Years later, Leo steps off the path. Someone is crying nearby.");}
+    if(id===5){px=0;pz=-43;yaw=Math.PI;lamp=true;entities.woods=true;mood(.085,.1);label.textContent="Scene 5 · Lost";obj.textContent="Try to find the way back to the entrance.";say("Every direction looks familiar. None of them lead out.");}
+    if(id===6){finalT=0;px=0;pz=-10;yaw=0;lamp=true;entities.woods=true;entities.log=true;entities.watch=true;mood(.08,.06);label.textContent="Final scene · The empty path";obj.textContent="";say("The path is empty. The old log is still there.");}
+  }
+  function press(key){keys.add(key)}
+  function release(key){keys.delete(key)}
+  addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code))e.preventDefault();press(e.code);if(e.repeat)return;if(e.code==="KeyF"&&scene&&scene!==6)lamp=!lamp;if(e.code==="KeyC"&&(scene===4||scene===5)){call();say('Leo: "Mike? Is that you?"',2500)}if(e.code==="KeyE"&&action){const fn=action;action=null;prompt.style.display="none";fn()}});
+  addEventListener("keyup",e=>release(e.code));addEventListener("blur",()=>keys.clear());
+  canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"){dragging=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)}});
+  canvas.addEventListener("pointermove",e=>{if(dragging){yaw+=(e.clientX-lastX)*.006;lastX=e.clientX}});
+  canvas.addEventListener("pointerup",()=>dragging=false);canvas.addEventListener("pointercancel",()=>dragging=false);
+  document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)});for(const n of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(n,()=>release(k))});
+  $("#touchE").addEventListener("pointerdown",e=>{e.preventDefault();if(action){const fn=action;action=null;prompt.style.display="none";fn()}});
+  $("#touchF").addEventListener("pointerdown",()=>{if(scene&&scene!==6)lamp=!lamp});
+  $("#touchC").addEventListener("pointerdown",()=>{if(scene===4||scene===5){call();say('Leo: "Mike? Is that you?"',2500)}});
+  $("#startBtn").onclick=()=>{audioStart();if(audio&&audio.state==="suspended")audio.resume();start.style.display="none";started=true;setScene(1)};
+  $("#replayBtn").onclick=()=>{ending.style.display="none";start.style.display="flex";started=false;scene=0;keys.clear()};
+  function project(x,z){const dx=x-px,dz=z-pz,c=Math.cos(-yaw),s=Math.sin(-yaw),rx=dx*c-dz*s,rz=dx*s+dz*c;if(rz<=.35)return null;const f=Math.min(w,h)*.75;return{x:w*.5+rx/rz*f,y:h*.54,scale:f/rz,dist:rz}}
+  function person(x,z,color,label){const p=project(x,z);if(!p)return;const hh=1.65*p.scale,ww=.5*p.scale;ctx.fillStyle=color;ctx.fillRect(p.x-ww*.45,p.y-hh*.62,ww*.9,hh*.55);ctx.fillRect(p.x-ww*.32,p.y-hh*.09,ww*.25,hh*.4);ctx.fillRect(p.x+ww*.07,p.y-hh*.09,ww*.25,hh*.4);ctx.fillStyle="#d8ae91";ctx.beginPath();ctx.arc(p.x,p.y-hh*.77,Math.max(2,ww*.32),0,Math.PI*2);ctx.fill();if(label&&p.scale<35){ctx.fillStyle="#fff";ctx.font="11px monospace";ctx.textAlign="center";ctx.fillText(label,p.x,p.y-hh)}}
+  function figure(x,z,arm=false){const p=project(x,z);if(!p)return;const hh=1.95*p.scale,ww=.7*p.scale;ctx.fillStyle="#100d16";ctx.beginPath();ctx.moveTo(p.x-ww*.65,p.y+hh*.32);ctx.lineTo(p.x-ww*.4,p.y-hh*.6);ctx.lineTo(p.x+ww*.4,p.y-hh*.6);ctx.lineTo(p.x+ww*.65,p.y+hh*.32);ctx.closePath();ctx.fill();ctx.fillStyle="#08060a";ctx.beginPath();ctx.ellipse(p.x,p.y-hh*.71,ww*.43,hh*.15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9f9695";ctx.beginPath();ctx.ellipse(p.x,p.y-hh*.72,ww*.22,hh*.12,0,0,Math.PI*2);ctx.fill();if(arm){ctx.strokeStyle="#bd253e";ctx.lineWidth=Math.max(2,ww*.12);ctx.beginPath();ctx.moveTo(p.x+ww*.3,p.y-hh*.25);ctx.lineTo(p.x+ww*.75,p.y-hh*.55);ctx.stroke()}}
+  function drawWorld(isWoods){
+    const sky=ctx.createLinearGradient(0,0,0,h*.57);sky.addColorStop(0,isWoods?"#100a1b":"#20284b");sky.addColorStop(1,isWoods?"#42162b":"#9b526d");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h*.57);ctx.fillStyle=isWoods?"#110d18":"#29223b";ctx.fillRect(0,h*.54,w,h*.46);
+    const list=[];
+    if(isWoods)trees.forEach(t=>list.push({z:Math.hypot(t.x-px,t.z-pz),draw:()=>{const p=project(t.x,t.z);if(!p)return;ctx.fillStyle="#25141f";ctx.fillRect(p.x-t.r*p.scale*.5,p.y-t.h*p.scale*.57,t.r*p.scale,t.h*p.scale*.58);ctx.fillStyle="#171425";ctx.beginPath();ctx.moveTo(p.x-t.r*p.scale*2.7,p.y-t.h*p.scale*.48);ctx.lineTo(p.x,p.y-t.h*p.scale*1.1);ctx.lineTo(p.x+t.r*p.scale*2.7,p.y-t.h*p.scale*.48);ctx.closePath();ctx.fill()}}));
+    else list.push({z:999,draw:()=>{const p=project(0,23);if(p){ctx.fillStyle="#57486c";ctx.fillRect(p.x-11*p.scale,p.y-5*p.scale,22*p.scale,5*p.scale)}}});
+    if(scene===1||scene===2)list.push({z:Math.hypot(friend.x-px,friend.z-pz),draw:()=>person(friend.x,friend.z,friend.color,scene===1?"FRIEND":"")});
+    if(scene===2)bullies.forEach(b=>list.push({z:Math.hypot(b.x-px,b.z-pz),draw:()=>person(b.x,b.z,b.color,"")}));
+    if(entities.log)list.push({z:Math.hypot(-1-px,-34-pz),draw:()=>{const p=project(-1,-34);if(p){ctx.fillStyle="#61352c";ctx.fillRect(p.x-1.6*p.scale,p.y,3.2*p.scale,.35*p.scale)}}});
+    if(entities.student)list.push({z:Math.hypot(0-px,-34.2-pz),draw:()=>person(0,-34.2,entities.laugh?"#a83b58":"#2862ac","")});
+    if(entities.figure)list.push({z:Math.hypot(entities.figure.x-px,entities.figure.z-pz),draw:()=>figure(entities.figure.x,entities.figure.z,entities.figure.arm)});
+    if(entities.watch)list.push({z:Math.hypot(7-px,-25-pz),draw:()=>figure(7,-25)});
+    list.sort((a,b)=>b.z-a.z).forEach(o=>o.draw());
+    if(isWoods&&lamp){const g=ctx.createRadialGradient(w*.5,h*.53,Math.min(w,h)*.04,w*.5,h*.53,Math.max(w,h)*.72);g.addColorStop(0,"rgba(255,215,193,0)");g.addColorStop(.55,"rgba(10,4,13,.08)");g.addColorStop(1,"rgba(5,2,10,.87)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+  }
+  let last=performance.now(),scare=0;
+  function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.06);last=now;if(!started)return;
+    if(scene!==6){if(keys.has("ArrowLeft"))yaw-=2*dt;if(keys.has("ArrowRight"))yaw+=2*dt;const speed=keys.has("ShiftLeft")||keys.has("ShiftRight")?7:4,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let mx=0,mz=0;if(keys.has("KeyW")||keys.has("ArrowUp")){mx+=fx;mz+=fz}if(keys.has("KeyS")||keys.has("ArrowDown")){mx-=fx;mz-=fz}if(keys.has("KeyD")){mx+=rx;mz+=rz}if(keys.has("KeyA")){mx-=rx;mz-=rz}const len=Math.hypot(mx,mz);if(len){px=Math.max(-28,Math.min(28,px+mx/len*speed*dt));pz=Math.max(-58,Math.min(18,pz+mz/len*speed*dt))}}
+    drawWorld(scene>=3);
+    if(scare>0){scare-=dt;ctx.fillStyle="rgba(255,50,80,.11)";ctx.fillRect(0,0,w,h);for(let i=0;i<18;i++){ctx.fillStyle="rgba(255,120,150,.13)";ctx.fillRect(Math.random()*w,Math.random()*h,Math.random()*90,2)}}
+    action=null;prompt.style.display="none";
+    if(scene===1&&step===0&&Math.hypot(px-friend.x,pz-friend.z)<4.4){prompt.textContent="[E] Talk with your friend";prompt.style.display="block";action=()=>{step=1;say('Friend: "Save me a seat. We can grab a bite after class."',3800);setTimeout(()=>{if(scene===1)say("For a little while, Mike thinks things might get better.",3600)},4000);setTimeout(()=>{if(scene===1)setScene(2)},7700)}}
+    else if(scene===2){if(step===0&&Math.hypot(px-friend.x,pz-friend.z)<6){step=1;say('Mike: "I thought you were different."',3600);$("#objective").textContent="Walk north through the gate toward the woods."}if(step===1&&pz<-18)setScene(3)}
+    else if(scene===3&&step===0&&pz<-17){step=1;entities.figure={x:px,z:pz-5,arm:true};scare=1.1;laugh();say("A shape between the trunks reaches toward Mike. The tape tears.",2400);setTimeout(()=>{if(scene===3){say("When the picture returns, Mike is gone.",3000);setTimeout(()=>{if(scene===3)setScene(4)},2800)}},1800)}
+    else if(scene===4){const d=Math.hypot(px,pz+34);if(step===0&&d<14){step=1;say("Someone is crying beside the old log.",3300);$("#objective").textContent="Approach the student by the log and press E."}if(step===1&&d<4.2){prompt.textContent='[E] "Mike? Is that you?"';prompt.style.display="block";action=()=>{step=2;entities.laugh=true;scare=1;laugh();say("The student looks up, smiles, and laughs.",3300);setTimeout(()=>{if(scene===4){entities.student=false;say("Then, without a sound, they disappear.",2500)}},2700);setTimeout(()=>{if(scene===4)setScene(5)},5400)}}}
+    else if(scene===5&&step===0&&pz>-35){step=1;entities.figure={x:px,z:pz-5,arm:false};scare=1.1;laugh();say("A faceless figure waits ahead. The flashlight does nothing.",3500);setTimeout(()=>{if(scene===5){say("Days later, both Mike and Leo are reported missing.",4600);setTimeout(()=>{if(scene===5)setScene(6)},4700)}},3000)}
+    else if(scene===6){finalT+=dt;px=Math.sin(finalT*.32)*2;pz=-12-finalT*1.2;if(finalT>7){ending.style.display="flex";started=false}}
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
